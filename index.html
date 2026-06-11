@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand Strategy Builder — AI-Powered Brand Development</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Settings</h2>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="apiKey">Venice.ai API Key</label>
+                    <div class="input-with-action">
+                        <input type="password" id="apiKey" placeholder="Paste your Venice.ai API key">
+                        <button class="toggle-visibility" onclick="toggleApiKeyVisibility()">👁️</button>
+                    </div>
+                    <p class="hint">Get your API key at <a href="https://venice.ai/settings/api" target="_blank">venice.ai/settings/api</a></p>
+                </div>
+                <div class="form-group">
+                    <label for="modelSelect">AI Model</label>
+                    <select id="modelSelect">
+                        <option value="">Loading models...</option>
+                    </select>
+                    <button class="btn-secondary" onclick="loadModels()">🔄 Refresh Models</button>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <div id="connectionStatus" class="status-badge status-disconnected">Not connected</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="saveSettings()">Save & Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>🎯 Brand Strategy Builder</h1>
+                <span class="subtitle">AI-Powered Brand Development</span>
+            </div>
+            <div class="header-right">
+                <div id="modelBadge" class="model-badge" onclick="openSettings()">No model selected</div>
+                <button class="settings-btn" onclick="openSettings()">⚙️</button>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-steps">
+                <div class="step active" data-step="1">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Brand Audit</span>
+                </div>
+                <div class="step" data-step="2">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Positioning</span>
+                </div>
+                <div class="step" data-step="3">
+                    <span class="step-number">3</span>
+                    <span class="step-label">Personality</span>
+                </div>
+                <div class="step" data-step="4">
+                    <span class="step-number">4</span>
+                    <span class="step-label">Visual Identity</span>
+                </div>
+                <div class="step" data-step="5">
+                    <span class="step-number">5</span>
+                    <span class="step-label">Guidelines</span>
+                </div>
+                <div class="step" data-step="6">
+                    <span class="step-number">6</span>
+                    <span class="step-label">Assets Kit</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            <!-- Step 1: Brand Audit -->
+            <section id="step1" class="step-content active">
+                <div class="step-header">
+                    <h2>📋 Brand Audit</h2>
+                    <p>Tell us about your current brand (or the brand you want to create)</p>
+                </div>
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="brandName">Brand Name *</label>
+                        <input type="text" id="brandName" placeholder="e.g., Acme Coffee Co.">
+                    </div>
+                    <div class="form-group">
+                        <label for="industry">Industry / Category *</label>
+                        <input type="text" id="industry" placeholder="e.g., Specialty Coffee, SaaS, Fashion">
+                    </div>
+                    <div class="form-group">
+                        <label for="brandDescription">What does your brand do? *</label>
+                        <textarea id="brandDescription" rows="3" placeholder="Describe your products/services in 2-3 sentences"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="existingAssets">Do you have existing brand assets? (logo, colors, etc.)</label>
+                        <select id="existingAssets">
+                            <option value="none">No, starting from scratch</option>
+                            <option value="some">Some elements exist</option>
+                            <option value="rebrand">Yes, but need a rebrand</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="currentChallenges">What are your biggest branding challenges?</label>
+                        <textarea id="currentChallenges" rows="2" placeholder="e.g., inconsistent look, unclear messaging, outdated logo"></textarea>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <button class="btn-primary" onclick="nextStep(1)">Next: Positioning →</button>
+                </div>
+            </section>
+
+            <!-- Step 2: Positioning -->
+            <section id="step2" class="step-content">
+                <div class="step-header">
+                    <h2>🎯 Brand Positioning</h2>
+                    <p>Define where your brand sits in the market</p>
+                </div>
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="targetAudience">Target Audience *</label>
+                        <textarea id="targetAudience" rows="2" placeholder="Who are your ideal customers? Age, interests, pain points..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="competitors">Main Competitors</label>
+                        <textarea id="competitors" rows="2" placeholder="List 2-3 main competitors"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="uniqueValue">Unique Value Proposition *</label>
+                        <textarea id="uniqueValue" rows="2" placeholder="What makes you different? Why should customers choose you?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="brandPromise">Brand Promise</label>
+                        <textarea id="brandPromise" rows="2" placeholder="What do you consistently deliver to customers?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="pricePosition">Price Position</label>
+                        <select id="pricePosition">
+                            <option value="budget">Budget / Affordable</option>
+                            <option value="mid" selected>Mid-range</option>
+                            <option value="premium">Premium / Luxury</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <button class="btn-secondary" onclick="prevStep(2)">← Back</button>
+                    <button class="btn-primary" onclick="nextStep(2)">Next: Personality →</button>
+                </div>
+            </section>
+
+            <!-- Step 3: Brand Personality -->
+            <section id="step3" class="step-content">
+                <div class="step-header">
+                    <h2>🎭 Brand Personality</h2>
+                    <p>Define your brand's character and voice</p>
+                </div>
+                <div class="form-section">
+                    <div class="form-group">
+                        <label>Brand Archetype (pick one) *</label>
+                        <div class="archetype-grid">
+                            <label class="archetype-card">
+                                <input type="radio" name="archetype" value="hero">
+                                <span class="archetype-icon">🦸</span>
+                                <span class="archetype-name">Hero</span>
+                                <span class="archetype-desc">Bold, courageous, inspiring</span>
+                            </label>
+                            <label class="archetype-card">
+                                <input type="radio" name="archetype" value="caregiver">
+                                <span class="archetype-icon">🤗</span>
+                                <span class="archetype-name">Caregiver</span>
+                                <span class="archetype-desc">Nurturing, compassionate</span>
+                            </label>
+                            <label class="archetype-card">
+                                <input type="radio" name="archetype" value="creator">
+                                <span class="archetype-icon">🎨</span>
+                                <span class="archetype-name">Creator</span>
+                                <span class="archetype-desc">Innovative, imaginative</span>
+                            </label>
+                            <label class="archetype-card">
+                                <input type="radio" name="archetype" value="sage">
+                                <span class="archetype-icon">🧠</span>
+                                <span class="archetype-name">Sage</span>
+                                <span class="archetype-desc">Wise, knowledgeable</span>
+                            </label>
+                            <label class="archetype-card">
+                                <input type="radio" name="archetype" value="explorer">
+                                <span class="archetype-icon">🧭</span>
+                                <span class="archetype-name">Explorer</span>
+                                <span class="archetype-desc">Adventurous, free-spirited</span>
+                            </label>
+                            <label class="archetype-card">
+                                <input type="radio" name="archetype" value="jester">
+                                <span class="archetype-icon">🎭</span>
+                                <span class="archetype-name">Jester</span>
+                                <span class="archetype-desc">Fun, playful, humorous</span>
+                            </label>
+                            <label class="archetype-card">
+                                <input type="radio" name="archetype" value="ruler">
+                                <span class="archetype-icon">👑</span>
+                                <span class="archetype-name">Ruler</span>
+                                <span class="archetype-desc">Authoritative, prestigious</span>
+                            </label>
+                            <label class="archetype-card">
+                                <input type="radio" name="archetype" value="everyman">
+                                <span class="archetype-icon">🤝</span>
+                                <span class="archetype-name">Everyman</span>
+                                <span class="archetype-desc">Relatable, down-to-earth</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="brandVoice">Brand Voice</label>
+                        <div class="voice-sliders">
+                            <div class="slider-group">
+                                <span>Formal</span>
+                                <input type="range" id="voiceFormal" min="0" max="100" value="50">
+                                <span>Casual</span>
+                            </div>
+                            <div class="slider-group">
+                                <span>Serious</span>
+                                <input type="range" id="voiceSerious" min="0" max="100" value="50">
+                                <span>Playful</span>
+                            </div>
+                            <div class="slider-group">
+                                <span>Technical</span>
+                                <input type="range" id="voiceTechnical" min="0" max="100" value="50">
+                                <span>Simple</span>
+                            </div>
+                            <div class="slider-group">
+                                <span>Luxurious</span>
+                                <input type="range" id="voiceLuxurious" min="0" max="100" value="50">
+                                <span>Accessible</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="brandValues">Core Values (comma-separated)</label>
+                        <input type="text" id="brandValues" placeholder="e.g., Quality, Innovation, Sustainability">
+                    </div>
+                    <div class="form-group">
+                        <label for="brandMission">Mission Statement</label>
+                        <textarea id="brandMission" rows="2" placeholder="Why does your brand exist? What's your purpose?"></textarea>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <button class="btn-secondary" onclick="prevStep(3)">← Back</button>
+                    <button class="btn-primary" onclick="nextStep(3)">Next: Visual Identity →</button>
+                </div>
+            </section>
+
+            <!-- Step 4: Visual Identity -->
+            <section id="step4" class="step-content">
+                <div class="step-header">
+                    <h2>🎨 Visual Identity</h2>
+                    <p>Define your brand's visual look and feel</p>
+                </div>
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="colorPreferences">Color Preferences</label>
+                        <textarea id="colorPreferences" rows="2" placeholder="Any colors you like/dislike? e.g., 'Love blues and greens, avoid red'"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="styleKeywords">Style Keywords</label>
+                        <input type="text" id="styleKeywords" placeholder="e.g., Modern, Minimal, Bold, Elegant, Playful">
+                    </div>
+                    <div class="form-group">
+                        <label for="designInspiration">Design Inspiration / References</label>
+                        <textarea id="designInspiration" rows="2" placeholder="Brands you admire visually? e.g., 'Love Apple's minimalism and Nike's boldness'"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="logoStyle">Logo Style Preference</label>
+                        <select id="logoStyle">
+                            <option value="wordmark">Wordmark (text-based)</option>
+                            <option value="lettermark">Lettermark (initials)</option>
+                            <option value="pictorial">Pictorial mark (icon)</option>
+                            <option value="abstract">Abstract mark</option>
+                            <option value="mascot">Mascot/character</option>
+                            <option value="combination" selected>Combination mark</option>
+                            <option value="emblem">Emblem/badge</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="typographyPreference">Typography Preference</label>
+                        <select id="typographyPreference">
+                            <option value="modern-sans">Modern Sans-Serif</option>
+                            <option value="classic-serif">Classic Serif</option>
+                            <option value="handwritten">Handwritten/Script</option>
+                            <option value="geometric">Geometric</option>
+                            <option value="mixed" selected>Mixed (heading + body)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <button class="btn-secondary" onclick="prevStep(4)">← Back</button>
+                    <button class="btn-primary" onclick="generateStrategy()">✨ Generate AI Strategy</button>
+                </div>
+            </section>
+
+            <!-- Step 5: AI-Generated Guidelines -->
+            <section id="step5" class="step-content">
+                <div class="step-header">
+                    <h2>📖 Brand Guidelines</h2>
+                    <p>Your AI-generated brand strategy document</p>
+                </div>
+                <div id="aiOutput" class="ai-output">
+                    <div class="loading-state" id="loadingState">
+                        <div class="spinner"></div>
+                        <p>Generating your brand strategy...</p>
+                        <p class="loading-sub">This may take 30-60 seconds</p>
+                    </div>
+                    <div id="guidelinesContent" class="guidelines-content" style="display: none;"></div>
+                </div>
+                <div class="step-actions" id="step5Actions" style="display: none;">
+                    <button class="btn-secondary" onclick="prevStep(5)">← Back</button>
+                    <button class="btn-secondary" onclick="regenerateStrategy()">🔄 Regenerate</button>
+                    <button class="btn-primary" onclick="nextStep(5)">Next: Assets Kit →</button>
+                </div>
+            </section>
+
+            <!-- Step 6: Assets Kit -->
+            <section id="step6" class="step-content">
+                <div class="step-header">
+                    <h2>📦 Brand Assets Kit</h2>
+                    <p>Download your complete brand package</p>
+                </div>
+                <div class="assets-grid">
+                    <div class="asset-card">
+                        <div class="asset-icon">📄</div>
+                        <h3>Brand Guidelines PDF</h3>
+                        <p>Complete strategy document with positioning, personality, and visual guidelines</p>
+                        <button class="btn-primary" onclick="downloadGuidelines()">Download PDF</button>
+                    </div>
+                    <div class="asset-card">
+                        <div class="asset-icon">🎨</div>
+                        <h3>Color Palette</h3>
+                        <p>Primary, secondary, and accent colors with hex codes</p>
+                        <button class="btn-secondary" onclick="downloadColors()">Download Palette</button>
+                    </div>
+                    <div class="asset-card">
+                        <div class="asset-icon">🔤</div>
+                        <h3>Typography Guide</h3>
+                        <p>Font recommendations and pairing suggestions</p>
+                        <button class="btn-secondary" onclick="downloadTypography()">Download Guide</button>
+                    </div>
+                    <div class="asset-card">
+                        <div class="asset-icon">💬</div>
+                        <h3>Brand Voice Guide</h3>
+                        <p>Tone of voice, messaging framework, and copy examples</p>
+                        <button class="btn-secondary" onclick="downloadVoice()">Download Guide</button>
+                    </div>
+                    <div class="asset-card">
+                        <div class="asset-icon">📱</div>
+                        <h3>Social Media Kit</h3>
+                        <p>Profile descriptions, hashtag strategy, content pillars</p>
+                        <button class="btn-secondary" onclick="downloadSocial()">Download Kit</button>
+                    </div>
+                    <div class="asset-card">
+                        <div class="asset-icon">📋</div>
+                        <h3>Full Package</h3>
+                        <p>Everything in one comprehensive ZIP file</p>
+                        <button class="btn-primary" onclick="downloadAll()">Download All</button>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <button class="btn-secondary" onclick="prevStep(6)">← Back</button>
+                    <button class="btn-primary" onclick="startOver()">🔄 Start New Brand</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
